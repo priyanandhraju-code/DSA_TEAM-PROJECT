@@ -22,8 +22,19 @@ public class ExamSecureApp {
 
         AuthenticationService auth = new AuthenticationService();
         AdminService admin = new AdminService();
+        LoginQueue loginQueue = new LoginQueue();
 
         System.out.println("===== ExamSecure System =====");
+
+
+        // SIMULATE MULTIPLE USERS
+        System.out.println("\nSimulating multiple student logins...");
+
+        for(int i = 1; i <= 10; i++){
+            loginQueue.addCandidate("Student" + i);
+        }
+
+        loginQueue.processQueue();
 
 
         // STUDENT REGISTRATION
@@ -41,7 +52,6 @@ public class ExamSecureApp {
 
 
         // LOGIN QUEUE
-        LoginQueue loginQueue = new LoginQueue();
         loginQueue.addCandidate(studentId);
 
         System.out.println("\nProcessing Login Queue...");
@@ -66,33 +76,47 @@ public class ExamSecureApp {
         System.out.println("Login Successful");
 
 
-        // ADMIN CREATES QUESTION BANK
+        // ADMIN CREATES QUESTION BANK (15 QUESTIONS)
         System.out.println("\n--- Admin Creating Question Bank ---");
 
         admin.addQuestionToBank(new Question(1,"What is Java?"));
-        admin.addQuestionToBank(new Question(2,"Explain Stack"));
-        admin.addQuestionToBank(new Question(3,"Define Hashing"));
-        admin.addQuestionToBank(new Question(4,"Explain Queue"));
-        admin.addQuestionToBank(new Question(5,"Explain LinkedList"));
+        admin.addQuestionToBank(new Question(2,"Explain Object Oriented Programming."));
+        admin.addQuestionToBank(new Question(3,"What is a Stack data structure?"));
+        admin.addQuestionToBank(new Question(4,"Explain Queue data structure."));
+        admin.addQuestionToBank(new Question(5,"What is LinkedList in Java?"));
+        admin.addQuestionToBank(new Question(6,"Define Hashing."));
+        admin.addQuestionToBank(new Question(7,"What is Binary Search?"));
+        admin.addQuestionToBank(new Question(8,"Explain Time Complexity."));
+        admin.addQuestionToBank(new Question(9,"What is a Heap data structure?"));
+        admin.addQuestionToBank(new Question(10,"Explain Priority Queue."));
+        admin.addQuestionToBank(new Question(11,"What is Recursion?"));
+        admin.addQuestionToBank(new Question(12,"Explain Merge Sort algorithm."));
+        admin.addQuestionToBank(new Question(13,"What is Quick Sort?"));
+        admin.addQuestionToBank(new Question(14,"Explain Circular Queue."));
+        admin.addQuestionToBank(new Question(15,"What is a HashMap in Java?"));
 
         admin.showQuestionBank();
 
 
-        // ADMIN SELECTS QUESTIONS
-        System.out.print("\nHow many questions for exam: ");
+        // ADMIN SELECTS QUESTIONS FOR EXAM
+        System.out.print("\nHow many questions should be in the exam: ");
         int n = sc.nextInt();
 
         List<Question> selectedQuestions = new ArrayList<>();
 
-        for(int i=0;i<n;i++){
+        for(int i = 0; i < n; i++){
 
-            System.out.print("Select Question ID: ");
+            System.out.print("Enter Question ID to assign: ");
             int qid = sc.nextInt();
 
             Question q = admin.getQuestionById(qid);
 
             if(q != null){
                 selectedQuestions.add(q);
+            }
+            else{
+                System.out.println("Invalid ID, try again");
+                i--;
             }
         }
 
@@ -108,12 +132,10 @@ public class ExamSecureApp {
         System.out.println("Exam Scheduled Successfully");
 
 
-        // PRIORITY QUEUE → EXAM DEADLINES
+        // EXAM DEADLINE MANAGER
         ExamDeadlineManager deadlineManager = new ExamDeadlineManager();
 
         deadlineManager.addExam(exam);
-
-        // add extra exams to test priority queue
         deadlineManager.addExam(new Exam("EX102","DBMS","11:00",3,selectedQuestions));
         deadlineManager.addExam(new Exam("EX103","OS","12:00",8,selectedQuestions));
 
@@ -147,18 +169,16 @@ public class ExamSecureApp {
         }
 
 
-        // SUBMISSION
+        // EXAM SUBMISSION
         System.out.println("\nExam Submitted Successfully");
 
         log.showResponses();
 
 
-        // CHEATING ALERT SYSTEM
+        // PROCTOR MONITORING SYSTEM
         CheatingAlertSystem alertSystem = new CheatingAlertSystem();
 
-        alertSystem.addAlert(5);
-        alertSystem.addAlert(9);
-        alertSystem.addAlert(2);
+        alertSystem.simulateMonitoring();
 
         alertSystem.processAlerts();
 
@@ -168,7 +188,7 @@ public class ExamSecureApp {
 
         EvaluationStack evaluation = new EvaluationStack();
 
-        for(int i=0;i<exam.getQuestions().size();i++){
+        for(int i = 0; i < exam.getQuestions().size(); i++){
 
             System.out.print("Enter marks for Question " + (i+1) + ": ");
 
@@ -191,17 +211,12 @@ public class ExamSecureApp {
             int choice = sc.nextInt();
 
             if(choice == 1){
-
                 evaluation.undoLastEvaluation();
-
             }
             else if(choice == 2){
-
                 evaluation.showMarks();
-
             }
             else if(choice == 3){
-
                 break;
             }
         }
